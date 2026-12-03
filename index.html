@@ -7,13 +7,13 @@
   <style>
     :root { --accent: #e69039; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
- 
+
     body {
       background: #0f0f0f;
       color: #eee;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
- 
+
     /* ========== HEADER ========== */
     header {
       background: #111;
@@ -40,27 +40,21 @@
       letter-spacing: -1px;
       cursor: pointer;
     }
- 
-    /* reader page hides header and footer */
+
+    /* reader page hides site header and footer */
     body.reader-open header,
     body.reader-open footer { display: none; }
- 
+
     /* ========== PAGES ========== */
     .page { display: none; }
     .page.active { display: block; }
- 
-    .hero {
-      text-align: center;
-      padding: 5rem 1rem 3rem;
-      background: linear-gradient(to bottom, #1a1a1a, #0f0f0f);
-    }
- 
+
     .section {
       padding: 3rem 2rem;
       max-width: 1300px;
       margin: 0 auto;
     }
- 
+
     /* ========== RECENT ========== */
     .recent-single {
       display: flex;
@@ -94,7 +88,7 @@
       font-weight: 700;
       width: fit-content;
     }
- 
+
     /* ========== SERIES / CHAPTERS ========== */
     .title-cards {
       display: grid;
@@ -117,104 +111,83 @@
       object-fit: cover;
       border-radius: 8px;
     }
- 
+
     footer {
       text-align: center;
       padding: 2rem;
       color: #666;
       font-size: 0.9rem;
     }
- 
-    /* ========== READER ========== */
+
+    /* ========== READER (continuous scroll) ========== */
     #reader-page {
       display: none;
       flex-direction: column;
       background: #000;
+      min-height: 100vh;
     }
     #reader-page.active { display: flex; }
- 
-    .reader-header {
-      background: #111;
-      border-bottom: 3px solid var(--accent);
-      padding: 0.6rem 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .reader-header .logo { height: 48px; width: 48px; }
-    .reader-header h1 { font-size: 1.6rem; }
- 
-    .reader-img-wrap {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      cursor: pointer;
-      background: #000;
-    }
- 
-    .reader-img {
+
+    #reader-pages {
       width: 100%;
       max-width: 1000px;
       margin: 0 auto;
+    }
+
+    .reader-img {
+      width: 100%;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
       -webkit-touch-callout: none;
       filter: brightness(0.94);
     }
- 
-    /* ========== BOTTOM NAV ========== */
+    /* placeholder box until the image loads, so the layout doesn't jump */
+    .reader-img:not(.loaded) {
+      aspect-ratio: 2 / 3;
+      background: #111;
+    }
+
+    /* ========== NAV BARS (top + bottom, not sticky) ========== */
     .reader-nav {
       display: flex;
       background: #111;
-      border-top: 2px solid #222;
-      position: sticky;
-      bottom: 0;
-      z-index: 100;
     }
+    .reader-nav.top    { border-bottom: 2px solid var(--accent); }
+    .reader-nav.bottom { border-top: 2px solid var(--accent); }
+
     .reader-nav-btn {
       flex: 1;
-      padding: 15px 0;
+      padding: 15px 4px;
       background: #111;
       border: none;
+      border-right: 1px solid #222;
       color: #aaa;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
-      letter-spacing: 0.03em;
     }
-    .reader-nav-btn:hover { background: #1e1e1e; color: var(--accent); }
-    .reader-nav-btn:active { background: #252525; }
-    .nav-divider { width: 1px; background: #222; }
- 
+    .reader-nav-btn:last-child { border-right: none; }
+    .reader-nav-btn:hover:not(:disabled) { background: #1e1e1e; color: var(--accent); }
+    .reader-nav-btn:disabled { opacity: 0.3; cursor: default; }
   </style>
 </head>
 <body>
- 
+
   <!-- HEADER -->
   <header>
-    <img src="icon1.jpg" alt="Logo" class="logo" onclick="showPage('home')">
-    <h1 onclick="showPage('home')">HH</h1>
+    <img src="icon1.jpg" alt="Logo" class="logo" onclick="goHome()">
+    <h1 onclick="goHome()">HH</h1>
   </header>
- 
+
   <!-- HOME PAGE -->
   <div id="home" class="page active">
- 
-    <!--<section class="hero">
-      <h2>Welcome</h2>
-    </section>-->
- 
     <section class="section">
       <h2 style="margin-bottom:1.5rem; text-align:center;">読む</h2>
       <div id="recent-grid"></div>
     </section>
-    
- 
+
     <section class="section">
       <h2 style="margin-bottom:1.5rem; text-align:center;">作品ごと</h2>
       <div class="title-cards">
@@ -226,63 +199,34 @@
           <img src="m0.jpg" alt="Echo-Metal">
           <h3 style="margin-top:1rem;">「1990 Metal」..製作中</h3>
         </div>
-        <!---<div class="title-card" onclick="filterBySeries(3)">
-          <img src="s0" alt="">
-          <h3 style="margin-top:1rem;">「Forth」..coming</h3>
-        </div>
-        <div class="title-card" onclick="filterBySeries(4)">
-          <img src="s0" alt="">
-          <h3 style="margin-top:1rem;">「SPACE COP」..coming</h3>
-        </div>
-        <div class="title-card" onclick="filterBySeries(5)">
-          <img src="y1.webp" alt="">
-          <h3 style="margin-top:1rem;">カードゲーマー..coming</h3>
-        </div>-->
       </div>
     </section>
- 
   </div>
- 
+
   <!-- CHAPTERS PAGE -->
   <div id="chapters" class="page">
-     
     <div class="section">
       <h2 style="margin-bottom:1.5rem;">目次</h2>
       <div class="title-cards" id="all-chapters-grid"></div>
     </div>
   </div>
- 
+
   <footer>
     <p></p>
   </footer>
- 
+
   <!-- READER -->
   <div id="reader-page">
- 
-    <div class="reader-header">
-      <img src="icon1.jpg" alt="Logo" class="logo" onclick="showPage('home')">
-      <h1 onclick="exitReader(); filterBySeries(chapters[currentIndex].series);"></h1>
-    </div>
- 
-    <div class="reader-img-wrap" onclick="nextPage()">
-      <img id="reader-img" class="reader-img" alt="Page" />
-    </div>
- 
-    <div class="reader-nav">
-      <button class="reader-nav-btn" id="btn-next" onclick="nextPage()">← Next</button>
-      <div class="nav-divider"></div>
-      <button class="reader-nav-btn" id="btn-prev" onclick="prevPage()">Back →</button>
-    </div>
- 
+    <div class="reader-nav top" id="nav-top"></div>
+    <div id="reader-pages"></div>
+    <div class="reader-nav bottom" id="nav-bottom"></div>
   </div>
- 
+
   <script>
     // ============================================================
     //  YOUR DATA — only edit this when adding new chapters
     // ============================================================
     const chapters = [
-     
-      
       {
         id: 1,
         title: "①",
@@ -296,7 +240,7 @@
           "thanku.jpg"
         ]
       },
-       {
+      {
         id: 2,
         title: "②",
         series: 1,
@@ -315,21 +259,27 @@
       },
     ];
     // ============================================================
- 
+
     let currentIndex = 0;
-    let currentPage  = 0;
- 
+
+    // ---------- page switching ----------
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('reader-page').classList.remove('active');
+      document.getElementById('reader-pages').innerHTML = ''; // free memory
       document.body.classList.remove('reader-open');
       document.getElementById(pageId).classList.add('active');
       window.scrollTo(0, 0);
     }
- 
+
+    function goHome() {
+      showPage('home');
+      history.pushState({ page: 'home' }, '');
+    }
+
     function renderRecent() {
-      const recent = chapters[chapters.length - 1];
       const recentIndex = chapters.length - 1;
+      const recent = chapters[recentIndex];
       document.getElementById('recent-grid').innerHTML = `
         <div class="recent-single" onclick="startReading(${recentIndex})">
           <img src="${recent.thumb}" alt="${recent.title}">
@@ -340,8 +290,9 @@
         </div>
       `;
     }
- 
-    function filterBySeries(seriesId) {
+
+    // ---------- chapter list ----------
+    function renderChapterList(seriesId) {
       const filtered = chapters.filter(ch => ch.series === seriesId);
       document.getElementById('all-chapters-grid').innerHTML = filtered.map(ch => {
         const i = chapters.indexOf(ch);
@@ -353,109 +304,89 @@
         `;
       }).join('');
       showPage('chapters');
-      history.pushState({ page: 'chapters' }, '');
     }
- 
-    function startReading(index) {
+
+    function filterBySeries(seriesId) {
+      renderChapterList(seriesId);
+      history.pushState({ page: 'chapters', series: seriesId }, '');
+    }
+
+    // ---------- reader ----------
+    function adjacentChapter(dir) {
+      const series = chapters[currentIndex].series;
+      if (dir > 0) {
+        return chapters.findIndex((c, i) => i > currentIndex && c.series === series);
+      }
+      for (let i = currentIndex - 1; i >= 0; i--) {
+        if (chapters[i].series === series) return i;
+      }
+      return -1;
+    }
+
+    function renderNav() {
+      const hasPrev = adjacentChapter(-1) !== -1;
+      const hasNext = adjacentChapter(1) !== -1;
+      const html = `
+        <button class="reader-nav-btn" onclick="goHome()">Home</button>
+        <button class="reader-nav-btn" onclick="changeChapter(-1)" ${hasPrev ? '' : 'disabled'}>← Prev</button>
+        <button class="reader-nav-btn" onclick="openChapterList()">Chapters</button>
+        <button class="reader-nav-btn" onclick="changeChapter(1)" ${hasNext ? '' : 'disabled'}>Next →</button>
+      `;
+      document.getElementById('nav-top').innerHTML = html;
+      document.getElementById('nav-bottom').innerHTML = html;
+    }
+
+    // shows the whole chapter as one long vertical strip
+    function openReader(index) {
       currentIndex = index;
-      currentPage  = 0;
-      document.querySelector('.reader-header h1').textContent = chapters[index].title;
+      const ch = chapters[index];
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById('reader-page').classList.add('active');
       document.body.classList.add('reader-open');
-      window.scrollTo(0, 0);
-      showPageImage();
-      history.pushState({ reader: true, page: 0 }, '');
-    }
- 
-    function exitReader() {
-      document.getElementById('reader-page').classList.remove('active');
-      document.body.classList.remove('reader-open');
-    }
- 
-    function showPageImage() {
-      const ch = chapters[currentIndex];
-      const img = document.getElementById('reader-img');
 
-    window.scrollTo(document.documentElement.scrollWidth, 0);
-      
-      // flash buttons orange
-      document.querySelectorAll('.reader-nav-btn').forEach(btn => {
-        btn.style.color = 'var(--accent)';
-        btn.style.background = '#1e1e1e';
-      });
- 
-      img.src = ch.pages[currentPage];
- 
-      // reset buttons when image finishes loading
-      img.onload = () => {
-        document.querySelectorAll('.reader-nav-btn').forEach(btn => {
-          btn.style.color = '';
-          btn.style.background = '';
-        });
-        window.scrollTo(0, 0);
-      };
- 
-      // preload next page
-      if (currentPage + 1 < ch.pages.length) {
-        const preload = new Image();
-        preload.src = ch.pages[currentPage + 1];
-      }
+      document.getElementById('reader-pages').innerHTML = ch.pages.map((src, n) =>
+        `<img class="reader-img" src="${src}" alt="Page ${n + 1}" loading="lazy" ` +
+        `onload="this.classList.add('loaded')" onerror="this.classList.add('loaded')">`
+      ).join('');
+
+      renderNav();
+      window.scrollTo(0, 0);
     }
- 
-    function nextPage() {
-      const ch = chapters[currentIndex];
-      if (currentPage < ch.pages.length - 1) {
-        currentPage++;
-        showPageImage();
-        history.pushState({ reader: true, page: currentPage }, '');
-      } else {
-         // find next chapter in same series
-    const nextChapter = chapters.find((c, i) => i > currentIndex && c.series === ch.series);
-    if (nextChapter) {
-      currentIndex = chapters.indexOf(nextChapter);
-      currentPage = 0;
-      showPageImage();
-      history.pushState({ reader: true, page: 0 }, '');
-    } else {
-      // no more chapters — go to series page
-      exitReader();
-      filterBySeries(ch.series);
+
+    function startReading(index) {
+      openReader(index);
+      history.pushState({ reader: true, index: index }, '');
     }
-  }
-}
- 
-    function prevPage() {
-      history.back();
+
+    function changeChapter(dir) {
+      const idx = adjacentChapter(dir);
+      if (idx === -1) return;
+      openReader(idx);
+      // replace (not push) so Back still returns to the chapter list
+      history.replaceState({ reader: true, index: idx }, '');
     }
- 
-    // Browser back button
-    window.addEventListener('popstate', () => {
-      if (document.getElementById('reader-page').classList.contains('active')) {
-        if (currentPage > 0) {
-          currentPage--;
-          showPageImage();
-        } else {
-          exitReader();
-          showPage('home');
-        }
-      } else if (document.getElementById('chapters').classList.contains('active')) {
-        showPage('home');
-      }
+
+    function openChapterList() {
+      filterBySeries(chapters[currentIndex].series);
+    }
+
+    // ---------- browser back / forward ----------
+    window.addEventListener('popstate', e => {
+      const s = e.state || { page: 'home' };
+      if (s.reader) openReader(s.index);
+      else if (s.page === 'chapters') renderChapterList(s.series);
+      else showPage('home');
     });
- 
-    // Keyboard
+
+    // Esc leaves the reader (arrow keys / space now scroll normally)
     document.addEventListener('keydown', e => {
-      if (!document.getElementById('reader-page').classList.contains('active')) return;
-      if (e.key === 'ArrowLeft' || e.key === ' ') nextPage();
-      if (e.key === 'ArrowRight') prevPage();
-      if (e.key === 'Escape') { exitReader(); showPage('home'); }
+      if (e.key === 'Escape' && document.getElementById('reader-page').classList.contains('active')) goHome();
     });
- 
-    // Init
+
+    // ---------- init ----------
+    history.replaceState({ page: 'home' }, '');
     renderRecent();
     showPage('home');
   </script>
 </body>
 </html>
- 
